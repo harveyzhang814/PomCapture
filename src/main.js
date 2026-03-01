@@ -1,7 +1,9 @@
 import { startCamera } from './camera.js';
+import { createRecognizer } from './recognizer.js';
 import { createGameState } from './gameState.js';
 import { createBoardView } from './ui/board.js';
 import { createMoveListView } from './ui/moveList.js';
+import { startRealtimeLoop } from './realtimeLoop.js';
 
 const app = document.getElementById('app');
 
@@ -20,6 +22,10 @@ async function init() {
 
   const listContainer = document.createElement('div');
   const refreshBoard = () => boardView.update(gameState.getState().fen);
+  const refreshUI = () => {
+    refreshBoard();
+    moveListView.update();
+  };
   const moveListView = createMoveListView(listContainer, {
     getMoves: () => gameState.getState().moves,
     onUndo: () => {
@@ -36,6 +42,15 @@ async function init() {
     app.appendChild(video);
     app.appendChild(boardContainer);
     app.appendChild(listContainer);
+
+    const recognizer = await createRecognizer('mock');
+    startRealtimeLoop({
+      video,
+      recognizer,
+      gameState,
+      refreshUI,
+      intervalMs: 2000,
+    });
   } catch (err) {
     console.error('Camera error:', err);
     app.textContent = `无法使用摄像头：${err.message || '请检查权限或设备'}`;

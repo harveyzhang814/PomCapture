@@ -71,17 +71,17 @@ async function init() {
 
     const devices = await getVideoDevices();
     cameraSelect.innerHTML = '';
-    const defaultOpt = document.createElement('option');
-    defaultOpt.value = '';
-    defaultOpt.textContent = '默认摄像头';
-    cameraSelect.appendChild(defaultOpt);
     if (devices.length === 0) {
       const noCamOpt = document.createElement('option');
       noCamOpt.textContent = '未检测到摄像头';
       cameraSelect.appendChild(noCamOpt);
-      cameraSelect.setAttribute('disabled', 'true');
+      cameraSelect.disabled = true;
       msgEl.textContent = '未检测到摄像头，请检查权限或连接设备';
     } else {
+      const defaultOpt = document.createElement('option');
+      defaultOpt.value = '';
+      defaultOpt.textContent = '默认摄像头';
+      cameraSelect.appendChild(defaultOpt);
       devices.forEach((d) => {
         const opt = document.createElement('option');
         opt.value = d.deviceId;

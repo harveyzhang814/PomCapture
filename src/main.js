@@ -1,6 +1,7 @@
 import { startCamera } from './camera.js';
 import { createGameState } from './gameState.js';
 import { createBoardView } from './ui/board.js';
+import { createMoveListView } from './ui/moveList.js';
 
 const app = document.getElementById('app');
 
@@ -17,12 +18,24 @@ async function init() {
   const boardView = createBoardView(boardContainer);
   boardView.update(gameState.getState().fen);
 
+  const listContainer = document.createElement('div');
+  const refreshBoard = () => boardView.update(gameState.getState().fen);
+  const moveListView = createMoveListView(listContainer, {
+    getMoves: () => gameState.getState().moves,
+    onUndo: () => {
+      gameState.undo();
+      refreshBoard();
+    },
+  });
+  moveListView.update();
+
   try {
     const stream = await startCamera();
     video.srcObject = stream;
     app.innerHTML = '';
     app.appendChild(video);
     app.appendChild(boardContainer);
+    app.appendChild(listContainer);
   } catch (err) {
     console.error('Camera error:', err);
     app.textContent = `无法使用摄像头：${err.message || '请检查权限或设备'}`;

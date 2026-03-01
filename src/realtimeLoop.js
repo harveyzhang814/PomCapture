@@ -12,8 +12,9 @@ import { inferMove } from './moveInference.js';
  *   intervalMs?: number,
  * }}
  */
-export function startRealtimeLoop({ video, recognizer, gameState, refreshUI, intervalMs = 2000 }) {
+export function startRealtimeLoop({ video, recognizer, gameState, refreshUI, intervalMs = 2000, onConsecutiveFailures, onSuccess }) {
   let recognizing = false;
+  let failCount = 0;
 
   const tick = async (canvas) => {
     if (recognizing) return;
@@ -24,10 +25,17 @@ export function startRealtimeLoop({ video, recognizer, gameState, refreshUI, int
       const prevFen = gameState.getState().fen;
       const move = inferMove(prevFen, newFen);
       if (move && gameState.applyMove(move)) {
+        failCount = 0;
+        if (onSuccess) onSuccess();
         refreshUI();
+      } else {
+        failCount++;
+        if (onConsecutiveFailures && failCount >= 3) onConsecutiveFailures(failCount);
       }
     } catch (e) {
+      failCount++;
       console.warn('Recognition tick failed', e);
+      if (onConsecutiveFailures && failCount >= 3) onConsecutiveFailures(failCount);
     } finally {
       recognizing = false;
     }

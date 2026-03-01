@@ -41,6 +41,11 @@ async function init() {
   });
   moveListView.update();
 
+  const msgEl = document.createElement('div');
+  msgEl.style.marginTop = '8px';
+  msgEl.style.color = '#c00';
+  msgEl.setAttribute('aria-live', 'polite');
+
   try {
     const stream = await startCamera();
     video.srcObject = stream;
@@ -48,6 +53,7 @@ async function init() {
     app.appendChild(video);
     app.appendChild(boardContainer);
     app.appendChild(listContainer);
+    app.appendChild(msgEl);
 
     const recognizerType = new URLSearchParams(location.search).get('recognizer') || 'mock';
     const recognizer = await createRecognizer(recognizerType);
@@ -57,10 +63,21 @@ async function init() {
       gameState,
       refreshUI,
       intervalMs: 2000,
+      onConsecutiveFailures: (count) => {
+        msgEl.textContent = count >= 3 ? '当前画面无法识别，请调整棋盘位置或光线' : '';
+      },
+      onSuccess: () => {
+        msgEl.textContent = '';
+      },
     });
   } catch (err) {
     console.error('Camera error:', err);
-    app.textContent = `无法使用摄像头：${err.message || '请检查权限或设备'}`;
+    const name = err.name || '';
+    const msg = err.message || '';
+    let hint = '请检查：1) 是否已授权摄像头 2) 设备是否连接 3) 其他应用是否占用摄像头';
+    if (name === 'NotAllowedError' || msg.includes('Permission')) hint = '摄像头权限被拒绝，请在浏览器设置中允许访问摄像头';
+    if (name === 'NotFoundError') hint = '未检测到摄像头设备';
+    app.textContent = `无法使用摄像头：${msg || '未知错误'}。${hint}`;
     return;
   }
 }

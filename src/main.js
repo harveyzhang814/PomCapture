@@ -43,7 +43,8 @@ async function init() {
     app.appendChild(boardContainer);
     app.appendChild(listContainer);
 
-    const recognizer = await createRecognizer('mock');
+    const recognizerType = new URLSearchParams(location.search).get('recognizer') || 'mock';
+    const recognizer = await createRecognizer(recognizerType);
     startRealtimeLoop({
       video,
       recognizer,

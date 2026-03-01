@@ -69,26 +69,41 @@ async function init() {
     cameraSelect.appendChild(initialOpt);
     header.appendChild(cameraSelect);
 
-    const devices = await getVideoDevices();
-    cameraSelect.innerHTML = '';
-    if (devices.length === 0) {
-      const noCamOpt = document.createElement('option');
-      noCamOpt.textContent = '未检测到摄像头';
-      cameraSelect.appendChild(noCamOpt);
-      cameraSelect.disabled = true;
-      msgEl.textContent = '未检测到摄像头，请检查权限或连接设备';
-    } else {
+    async function refreshCameraOptions(preferredDeviceId) {
+      const devices = await getVideoDevices();
+      cameraSelect.innerHTML = '';
+      if (devices.length === 0) {
+        const noCamOpt = document.createElement('option');
+        noCamOpt.textContent = '未检测到摄像头';
+        cameraSelect.appendChild(noCamOpt);
+        cameraSelect.disabled = true;
+        msgEl.textContent = '未检测到摄像头，请检查权限或连接设备';
+        return;
+      }
       const defaultOpt = document.createElement('option');
       defaultOpt.value = '';
       defaultOpt.textContent = '默认摄像头';
       cameraSelect.appendChild(defaultOpt);
+      const deviceIds = new Set(devices.map((d) => d.deviceId));
+      const selectedId = preferredDeviceId && deviceIds.has(preferredDeviceId) ? preferredDeviceId : '';
       devices.forEach((d) => {
         const opt = document.createElement('option');
         opt.value = d.deviceId;
         opt.textContent = d.label;
+        if (opt.value === selectedId) opt.selected = true;
         cameraSelect.appendChild(opt);
       });
+      if (!selectedId) cameraSelect.options[0].selected = true;
+      cameraSelect.disabled = false;
+      msgEl.textContent = '';
     }
+
+    await refreshCameraOptions(null);
+
+    navigator.mediaDevices.addEventListener('devicechange', async () => {
+      const currentId = cameraSelect.value || null;
+      await refreshCameraOptions(currentId);
+    });
 
     cameraSelect.addEventListener('change', async () => {
       const deviceId = cameraSelect.value;

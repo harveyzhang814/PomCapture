@@ -1,4 +1,4 @@
-import { startCamera } from './camera.js';
+import { startCamera, getVideoDevices, stopCamera } from './camera.js';
 import { createRecognizer } from './recognizer.js';
 import { createGameState } from './gameState.js';
 import { getPgnString } from './pgnExport.js';
@@ -46,8 +46,10 @@ async function init() {
   msgEl.className = 'status-bar';
   msgEl.setAttribute('aria-live', 'polite');
 
+  let currentStream = null;
   try {
     const stream = await startCamera();
+    currentStream = stream;
     video.srcObject = stream;
     app.innerHTML = '';
 
@@ -55,7 +57,61 @@ async function init() {
     layout.className = 'app-layout';
     const header = document.createElement('header');
     header.className = 'app-header';
-    header.textContent = 'ChessVision';
+    const titleEl = document.createElement('span');
+    titleEl.textContent = 'ChessVision';
+    header.appendChild(titleEl);
+    const cameraSelect = document.createElement('select');
+    cameraSelect.id = 'camera-select';
+    cameraSelect.className = 'camera-select';
+    const initialOpt = document.createElement('option');
+    initialOpt.value = '';
+    initialOpt.textContent = '加载中…';
+    cameraSelect.appendChild(initialOpt);
+    header.appendChild(cameraSelect);
+
+    const devices = await getVideoDevices();
+    cameraSelect.innerHTML = '';
+    const defaultOpt = document.createElement('option');
+    defaultOpt.value = '';
+    defaultOpt.textContent = '默认摄像头';
+    cameraSelect.appendChild(defaultOpt);
+    if (devices.length === 0) {
+      const noCamOpt = document.createElement('option');
+      noCamOpt.textContent = '未检测到摄像头';
+      cameraSelect.appendChild(noCamOpt);
+      cameraSelect.setAttribute('disabled', 'true');
+      msgEl.textContent = '未检测到摄像头，请检查权限或连接设备';
+    } else {
+      devices.forEach((d) => {
+        const opt = document.createElement('option');
+        opt.value = d.deviceId;
+        opt.textContent = d.label;
+        cameraSelect.appendChild(opt);
+      });
+    }
+
+    cameraSelect.addEventListener('change', async () => {
+      const deviceId = cameraSelect.value;
+      cameraSelect.disabled = true;
+      stopCamera(currentStream);
+      try {
+        const newStream = await startCamera(deviceId || undefined);
+        video.srcObject = newStream;
+        currentStream = newStream;
+        msgEl.textContent = '';
+      } catch {
+        msgEl.textContent = '无法打开该摄像头，请重试';
+        try {
+          const fallbackStream = await startCamera();
+          video.srcObject = fallbackStream;
+          currentStream = fallbackStream;
+        } catch {
+          // 保留 msgEl 提示
+        }
+      }
+      cameraSelect.disabled = false;
+    });
+
     const bodyWrap = document.createElement('div');
     bodyWrap.className = 'app-body';
     const sidebar = document.createElement('aside');

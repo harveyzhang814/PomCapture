@@ -50,10 +50,45 @@ async function init() {
     const stream = await startCamera();
     video.srcObject = stream;
     app.innerHTML = '';
-    app.appendChild(video);
-    app.appendChild(boardContainer);
-    app.appendChild(listContainer);
-    app.appendChild(msgEl);
+
+    const layout = document.createElement('div');
+    layout.className = 'app-layout';
+    const header = document.createElement('header');
+    header.className = 'app-header';
+    header.textContent = 'ChessVision';
+    const bodyWrap = document.createElement('div');
+    bodyWrap.className = 'app-body';
+    const sidebar = document.createElement('aside');
+    sidebar.className = 'app-sidebar';
+    const sidebarList = document.createElement('ul');
+    ['新对局', '设置', '关于'].forEach((label) => {
+      const li = document.createElement('li');
+      li.textContent = label;
+      sidebarList.appendChild(li);
+    });
+    sidebar.appendChild(sidebarList);
+    const main = document.createElement('div');
+    main.className = 'app-main';
+    const leftCol = document.createElement('div');
+    leftCol.className = 'app-left';
+    const rightCol = document.createElement('div');
+    rightCol.className = 'app-right';
+
+    app.appendChild(layout);
+    layout.appendChild(header);
+    layout.appendChild(bodyWrap);
+    bodyWrap.appendChild(sidebar);
+    bodyWrap.appendChild(main);
+    main.appendChild(leftCol);
+    main.appendChild(rightCol);
+
+    rightCol.appendChild(msgEl);
+    const videoWrap = document.createElement('div');
+    videoWrap.className = 'video-wrap';
+    videoWrap.appendChild(video);
+    rightCol.appendChild(videoWrap);
+    leftCol.appendChild(boardContainer);
+    leftCol.appendChild(listContainer);
 
     const recognizerType = new URLSearchParams(location.search).get('recognizer') || 'mock';
     const recognizer = await createRecognizer(recognizerType);

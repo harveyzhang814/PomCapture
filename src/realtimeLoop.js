@@ -1,4 +1,5 @@
 import { scheduleCapture } from './frameCapture.js';
+import { cropBoard } from './boardDetection.js';
 import { inferMove } from './moveInference.js';
 
 /**
@@ -18,7 +19,8 @@ export function startRealtimeLoop({ video, recognizer, gameState, refreshUI, int
     if (recognizing) return;
     recognizing = true;
     try {
-      const { fen: newFen } = await recognizer.recognize(canvas);
+      const cropped = cropBoard(canvas);
+      const { fen: newFen } = await recognizer.recognize(cropped);
       const prevFen = gameState.getState().fen;
       const move = inferMove(prevFen, newFen);
       if (move && gameState.applyMove(move)) {

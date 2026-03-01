@@ -61,12 +61,27 @@ async function init() {
     const sidebar = document.createElement('aside');
     sidebar.className = 'app-sidebar';
     const sidebarList = document.createElement('ul');
-    ['新对局', '设置', '关于'].forEach((label) => {
+    const sidebarItems = ['新对局', '设置', '关于'];
+    sidebarItems.forEach((label) => {
       const li = document.createElement('li');
       li.textContent = label;
+      li.dataset.action = label;
       sidebarList.appendChild(li);
     });
     sidebar.appendChild(sidebarList);
+    sidebarList.addEventListener('click', (e) => {
+      const action = e.target.closest('li')?.dataset.action;
+      if (action === '新对局') {
+        if (gameState.getState().moves.length > 0 && !confirm('确定开始新对局？')) return;
+        gameState.reset();
+        refreshBoard();
+        moveListView.update();
+      } else if (action === '设置') {
+        alert('设置功能预留');
+      } else if (action === '关于') {
+        alert('ChessVision v0.1');
+      }
+    });
     const main = document.createElement('div');
     main.className = 'app-main';
     const leftCol = document.createElement('div');

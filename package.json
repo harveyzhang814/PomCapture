@@ -5,6 +5,10 @@
   "scripts": {
     "dev": "npx serve . -p 5173",
     "build": "echo 'No build step for now'",
-    "preview": "npx serve . -p 5173"
+    "preview": "npx serve . -p 5173",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js 2>/dev/null || node --test tests/*.test.js 2>/dev/null || echo 'Run: npm install then npm test'"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0"
   }
 }

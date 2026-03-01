@@ -1,0 +1,10 @@
+{
+  "name": "chess-vision",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npx serve . -p 5173",
+    "build": "echo 'No build step for now'",
+    "preview": "npx serve . -p 5173"
+  }
+}

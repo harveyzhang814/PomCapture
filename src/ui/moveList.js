@@ -8,18 +8,17 @@ export function createMoveListView(container, { getMoves, onUndo, onDeleteMove, 
   wrap.className = 'move-list-wrap';
 
   const list = document.createElement('div');
-  list.style.marginTop = '8px';
+  list.className = 'move-list';
 
   const undoBtn = document.createElement('button');
+  undoBtn.className = 'btn btn-secondary';
   undoBtn.textContent = '撤销';
   undoBtn.type = 'button';
-  undoBtn.style.marginRight = '8px';
-  undoBtn.style.marginTop = '8px';
 
   const exportBtn = document.createElement('button');
+  exportBtn.className = 'btn btn-secondary';
   exportBtn.textContent = '导出 PGN';
   exportBtn.type = 'button';
-  exportBtn.style.marginTop = '8px';
 
   function render() {
     const moves = getMoves();
@@ -27,7 +26,7 @@ export function createMoveListView(container, { getMoves, onUndo, onDeleteMove, 
     let num = 1;
     for (let i = 0; i < moves.length; i++) {
       const span = document.createElement('span');
-      span.style.marginRight = '8px';
+      span.className = 'move-item';
       if (i % 2 === 0) {
         span.textContent = `${num}. ${moves[i].san}`;
       } else {
@@ -37,10 +36,9 @@ export function createMoveListView(container, { getMoves, onUndo, onDeleteMove, 
       list.appendChild(span);
       if (onDeleteMove) {
         const del = document.createElement('button');
+        del.className = 'btn btn-small';
         del.textContent = '删';
         del.type = 'button';
-        del.style.marginRight = '8px';
-        del.style.fontSize = '12px';
         del.addEventListener('click', () => {
           onDeleteMove(i);
           render();

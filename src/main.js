@@ -18,6 +18,7 @@ async function init() {
 
   const gameState = createGameState();
   const boardContainer = document.createElement('div');
+  boardContainer.className = 'chess-board-wrap';
   const boardView = createBoardView(boardContainer);
   boardView.update(gameState.getState().fen);
 
@@ -42,8 +43,7 @@ async function init() {
   moveListView.update();
 
   const msgEl = document.createElement('div');
-  msgEl.style.marginTop = '8px';
-  msgEl.style.color = '#c00';
+  msgEl.className = 'status-bar';
   msgEl.setAttribute('aria-live', 'polite');
 
   try {

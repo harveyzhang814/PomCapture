@@ -33,8 +33,6 @@ export function createBoardView(container) {
   const table = document.createElement('table');
   table.setAttribute('aria-label', '棋盘');
   table.className = 'chess-board';
-  table.style.borderCollapse = 'collapse';
-  table.style.tableLayout = 'fixed';
 
   for (let r = 7; r >= 0; r--) {
     const tr = document.createElement('tr');
@@ -42,12 +40,6 @@ export function createBoardView(container) {
       const td = document.createElement('td');
       td.dataset.rank = String(r + 1);
       td.dataset.file = String.fromCharCode(97 + c);
-      td.style.width = td.style.height = '40px';
-      td.style.border = '1px solid #888';
-      td.style.textAlign = 'center';
-      td.style.verticalAlign = 'middle';
-      td.style.fontSize = '28px';
-      td.style.backgroundColor = (r + c) % 2 === 0 ? '#f0d9b5' : '#b58863';
       tr.appendChild(td);
     }
     table.appendChild(tr);

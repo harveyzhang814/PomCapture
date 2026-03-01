@@ -1,6 +1,7 @@
 import { startCamera } from './camera.js';
 import { createRecognizer } from './recognizer.js';
 import { createGameState } from './gameState.js';
+import { getPgnString } from './pgnExport.js';
 import { createBoardView } from './ui/board.js';
 import { createMoveListView } from './ui/moveList.js';
 import { startRealtimeLoop } from './realtimeLoop.js';
@@ -32,6 +33,11 @@ async function init() {
       gameState.undo();
       refreshBoard();
     },
+    onDeleteMove: (index) => {
+      gameState.deleteMove(index);
+      refreshBoard();
+    },
+    getPgnString: () => getPgnString(gameState.getState().moves),
   });
   moveListView.update();
 

@@ -32,11 +32,18 @@ export function createGameState() {
 
     undo() {
       if (moves.length === 0) return false;
-      chess = new Chess(INITIAL_FEN);
       moves.pop();
-      for (const m of moves) {
-        chess.move(m);
-      }
+      chess = new Chess(INITIAL_FEN);
+      for (const m of moves) chess.move(m);
+      return true;
+    },
+
+    /** 删除第 index 步及之后的所有步（0-based） */
+    deleteMove(index) {
+      if (index < 0 || index >= moves.length) return false;
+      moves.splice(index);
+      chess = new Chess(INITIAL_FEN);
+      for (const m of moves) chess.move(m);
       return true;
     },
 

@@ -120,6 +120,8 @@ async function init() {
           const fallbackStream = await startCamera();
           video.srcObject = fallbackStream;
           currentStream = fallbackStream;
+          msgEl.textContent = '';
+          cameraSelect.value = '';
         } catch {
           // 保留 msgEl 提示
         }
